@@ -1,0 +1,28 @@
+{
+  "name": "woody-desktop",
+  "version": "1.0.0",
+  "description": "Woody voice assistant desktop app",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "generate-icon": "node generate-icon.js"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "build": {
+    "appId": "com.woodline.woody-desktop",
+    "productName": "Woody",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
