@@ -1,0 +1,16 @@
+# /etc/wireguard/wg0.conf on the Hetzner VPS (tunnel server)
+# chmod 600.
+
+[Interface]
+Address = 10.10.0.1/24
+ListenPort = 51820
+PrivateKey = <VPS_PRIVATE_KEY>
+MTU = 1420
+
+[Peer]
+PublicKey = <LXC_PUBLIC_KEY>
+AllowedIPs = 10.10.0.2/32
+
+# No Endpoint line here on purpose. The LXC is behind home NAT with a
+# dynamic address, so the VPS learns the peer's endpoint from the first
+# handshake and relearns it whenever the home IP changes.

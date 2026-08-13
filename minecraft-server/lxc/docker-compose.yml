@@ -1,0 +1,63 @@
+services:
+  mc:
+    image: itzg/minecraft-server:java25
+    container_name: minecraft
+    ports:
+      # Bind ONLY to the WireGuard address. Never 0.0.0.0 — the listener
+      # should not exist on the LAN or any public interface.
+      - "10.10.0.2:25565:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: "VANILLA"
+      VERSION: "26.2"
+
+      # Heap. Keep this well below the LXC's RAM — the JVM needs metaspace,
+      # thread stacks and direct buffers on top of the heap. 4G heap wants
+      # ~6G in the container.
+      MEMORY: "4G"
+      USE_AIKAR_FLAGS: "TRUE"
+
+      # Access control. Both of these matter: ONLINE_MODE makes Mojang
+      # authenticate the login, ENFORCE_WHITELIST rejects anyone not listed
+      # even if they authenticate fine.
+      ONLINE_MODE: "TRUE"
+      ENFORCE_WHITELIST: "TRUE"
+      WHITELIST: "${MC_WHITELIST}"
+      OPS: "${MC_OPS}"
+
+      # Leave FALSE. RCON is an unauthenticated-by-design admin port; use
+      # `docker attach minecraft` or `docker exec` for console access.
+      ENABLE_RCON: "FALSE"
+
+      MOTD: "Solus OSRS Clan\\u00A7r - whitelist only"
+      DIFFICULTY: "normal"
+      MAX_PLAYERS: "20"
+      VIEW_DISTANCE: "10"
+      SIMULATION_DISTANCE: "10"
+
+      TZ: "${TZ:-America/New_York}"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    stop_grace_period: 2m
+    tty: true
+    stdin_open: true
+
+  backup:
+    image: itzg/mc-backup
+    container_name: minecraft-backup
+    depends_on:
+      - mc
+    environment:
+      BACKUP_INTERVAL: "2h"
+      PRUNE_BACKUPS_DAYS: "7"
+      # No RCON, so the backup container cannot issue save-off/save-on.
+      # tar of a live world is consistent enough for vanilla at this scale;
+      # the vzdump snapshot in Part 7 is the real restore path.
+      RCON_HOST: ""
+      INITIAL_DELAY: "5m"
+      TZ: "${TZ:-America/New_York}"
+    volumes:
+      - ./data:/data:ro
+      - ./backups:/backups
+    restart: unless-stopped

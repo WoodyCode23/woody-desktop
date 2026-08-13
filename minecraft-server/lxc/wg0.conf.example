@@ -1,0 +1,23 @@
+# /etc/wireguard/wg0.conf on the LXC (tunnel client)
+# chmod 600. Generate keys with:  wg genkey | tee privatekey | wg pubkey
+
+[Interface]
+Address = 10.10.0.2/24
+PrivateKey = <LXC_PRIVATE_KEY>
+
+# 1420 = 1500 - 80 bytes of WireGuard/IPv6-capable overhead. Leave this set.
+# A too-large MTU shows up as players connecting fine and then timing out on
+# the first big chunk batch, which is a miserable thing to debug later.
+MTU = 1420
+
+[Peer]
+PublicKey = <VPS_PUBLIC_KEY>
+Endpoint = <HETZNER_PUBLIC_IP>:51820
+
+# Only the VPS tunnel address is routed here. Do NOT use 0.0.0.0/0 — that
+# would push all the container's traffic through the VPS.
+AllowedIPs = 10.10.0.1/32
+
+# The LXC dials out and keeps the NAT mapping open, so the home router needs
+# no inbound rule at all.
+PersistentKeepalive = 25

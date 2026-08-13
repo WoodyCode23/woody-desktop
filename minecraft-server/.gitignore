@@ -1,0 +1,10 @@
+# Secrets and state. Only the *.example templates belong in git.
+.env
+wg0.conf
+privatekey
+publickey
+*.key
+
+# Server runtime data
+data/
+backups/
